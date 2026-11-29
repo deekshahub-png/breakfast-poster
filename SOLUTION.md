@@ -1,12 +1,12 @@
 # Evening Poster Sender — How It Works
 
-Every evening the Vercel cron calls `/api/daily_poster`, which sends the poster for
+Every morning at 6:00 am IST the Vercel cron calls `/api/daily_poster`, which sends the poster for
 **tomorrow's** breakfast to WhatsApp with the caption
 "Good Evening! 🤗 Tomorrow's Healthy Breakfast: <dish>. Have a great evening!".
 
 ## Why it wasn't sending (fixed 2026-11-26)
 1. **No `vercel.json` → no cron.** Nothing ever triggered the function. Added a cron at
-   `30 12 * * *` (12:30 UTC = 6:00 pm IST).
+   `30 0 * * *` (00:30 UTC = 6:00 am IST).
 2. **Plain image messages are blocked outside WhatsApp's 24-hour window.** The API can accept
    the call but WhatsApp won't deliver a business-initiated free-form message unless the
    recipient messaged the business number in the last 24 h. Set `WHATSAPP_TEMPLATE_NAME`

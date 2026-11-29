@@ -20,7 +20,7 @@
   "crons": [
     {
       "path": "/api/daily_poster",
-      "schedule": "30 12 * * *"
+      "schedule": "30 0 * * *"
     }
   ]
 }
