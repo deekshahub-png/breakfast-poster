@@ -4,6 +4,19 @@
       "includeFiles": "{posters/**,whatsapp_sender.py,api/daily_poster.py}"
     }
   },
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "breakfastposter.wwistrichy.com" }],
+      "destination": "https://wa.me/918110064000",
+      "permanent": false
+    },
+    {
+      "source": "/whatsapp",
+      "destination": "https://wa.me/918110064000",
+      "permanent": false
+    }
+  ],
   "crons": [
     {
       "path": "/api/daily_poster",
