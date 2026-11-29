@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Healthy Breakfast Posters</title>
+  <meta name="description" content="Daily healthy breakfast menu posters from Wisdom Wealth International School.">
+  <link rel="icon" href="/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #fbf4ea;
+      --card: #fffdf9;
+      --ink: #2a1d14;
+      --muted: #6b5848;
+      --accent: #c2410c;
+      --border: #ecd9c6;
+      --shadow: 0 10px 28px -10px rgb(42 29 20 / 0.22);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 16px 8px;
+      text-align: center;
+    }
+    .logo {
+      width: 76px; height: 76px;
+      border: 3px solid var(--accent);
+      border-radius: 18px;
+      background: #fff;
+      object-fit: contain;
+      padding: 6px;
+    }
+    .school {
+      margin: 14px 0 0;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      color: var(--accent);
+    }
+    h1 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 900;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      line-height: 1.05;
+      margin: 8px 0 10px;
+    }
+    .lead { color: var(--muted); margin: 0 auto; max-width: 34em; font-size: 1.05rem; }
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+      gap: 20px;
+    }
+    .poster {
+      all: unset;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .poster:hover { transform: translateY(-3px); box-shadow: 0 16px 34px -10px rgb(42 29 20 / 0.3); }
+    .poster:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .poster img {
+      width: 100%;
+      aspect-ratio: 595 / 940;
+      object-fit: cover;
+      background: #f3e7d8;
+      display: block;
+    }
+    .poster span {
+      padding: 12px 14px 14px;
+      font-weight: 600;
+      font-size: 1.02rem;
+    }
+    footer { text-align: center; color: var(--muted); padding: 0 16px 40px; font-size: 0.95rem; }
+
+    dialog {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      max-width: min(94vw, 560px);
+      width: 100%;
+    }
+    dialog::backdrop { background: rgb(20 12 6 / 0.82); }
+    .viewer img {
+      width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 14px;
+      display: block;
+      background: #f3e7d8;
+    }
+    .actions { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+    .btn {
+      font: inherit;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 10px 20px;
+      cursor: pointer;
+      text-decoration: none;
+      border: 2px solid #fff;
+      color: #fff;
+      background: transparent;
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <img class="logo" src="/logo.png" alt="Wisdom Wealth International School logo">
+    <p class="school">Wisdom Wealth International School</p>
+    <h1>Healthy Breakfast Menu</h1>
+    <p class="lead">Our daily breakfast posters. Tap a poster to see it full size or save it.</p>
+  </header>
+
+  <main id="gallery" aria-label="Breakfast posters"></main>
+
+  <footer>Healthy Breakfast · Healthy Mind · Happy Learning</footer>
+
+  <dialog id="viewer" aria-label="Poster">
+    <div class="viewer">
+      <img id="viewer-img" alt="">
+      <div class="actions">
+        <a id="viewer-download" class="btn primary" download>Download</a>
+        <button class="btn" type="button" id="viewer-close">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    // file = name in posters/, label = what people see
+    const POSTERS = [
+      ["ragi dosa", "Ragi Dosa"],
+      ["wheat dosa + coconut chutney", "Wheat Dosa with Coconut Chutney"],
+      ["poha +nuts", "Poha with Nuts"],
+      ["idiyapam", "Idiyappam"],
+      ["drumstick stew", "Drumstick Stew"],
+      ["fermented rice (ice biriyani)", "Fermented Rice"],
+      ["bread omlete", "Bread Omelette"],
+      ["milet porridge + pickles", "Millet Porridge"],
+      ["Moong Dal Chilla", "Moong Dal Chilla"],
+      ["Paneer Bhurji", "Paneer Bhurji"],
+      ["ragi upma", "Ragi Upma"],
+      ["Salad", "Salad"],
+      ["soups + veggies", "Soups with Veggies"],
+      ["steamed sprouts", "Steamed Sprouts"],
+    ];
+
+    const gallery = document.getElementById("gallery");
+    const viewer = document.getElementById("viewer");
+    const viewerImg = document.getElementById("viewer-img");
+    const viewerDl = document.getElementById("viewer-download");
+
+    for (const [file, label] of POSTERS) {
+      const src = "/posters/" + encodeURIComponent(file + ".png");
+      const btn = document.createElement("button");
+      btn.className = "poster";
+      btn.type = "button";
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = label + " breakfast poster";
+      img.loading = "lazy";
+      img.decoding = "async";
+      const name = document.createElement("span");
+      name.textContent = label;
+      btn.append(img, name);
+      btn.addEventListener("click", () => {
+        viewerImg.src = src;
+        viewerImg.alt = label + " breakfast poster";
+        viewerDl.href = src;
+        viewerDl.setAttribute("download", label + " poster.png");
+        viewer.showModal();
+      });
+      gallery.append(btn);
+    }
+
+    document.getElementById("viewer-close").addEventListener("click", () => viewer.close());
+    viewer.addEventListener("click", (e) => { if (e.target === viewer) viewer.close(); });
+  </script>
+</body>
+</html>
