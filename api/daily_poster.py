@@ -3,6 +3,7 @@ import re
 import sys
 import glob
 import json
+from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
@@ -137,14 +138,36 @@ def send_daily_poster(dish_name: str, recipient_numbers) -> dict:
     }
 
 
+# Daily rotation: a different poster each day, repeating every 14 days.
+ROTATION = [
+    "bread omlete",
+    "ragi dosa",
+    "ragi upma",
+    "idiyapam",
+    "poha +nuts",
+    "Paneer Bhurji",
+    "Moong Dal Chilla",
+    "wheat dosa + coconut chutney",
+    "milet porridge + pickles",
+    "drumstick stew",
+    "fermented rice (ice biriyani)",
+    "steamed sprouts",
+    "soups + veggies",
+    "Salad",
+]
+ROTATION_START = date(2026, 12, 1)  # the 6 am send on this IST date posts ROTATION[0]
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def rotation_dish(today=None) -> str:
+    """Poster for the given IST date (default: now in IST), cycling through ROTATION."""
+    today = today or datetime.now(IST).date()
+    return ROTATION[(today - ROTATION_START).days % len(ROTATION)]
+
+
 def resolve_dish(query: dict) -> str:
-    """Dish to announce: ?dish=... > TOMORROW_DISH > TODAY_DISH (legacy name) > bread omlete."""
-    return (
-        (query.get("dish") or [""])[0]
-        or os.environ.get("TOMORROW_DISH")
-        or os.environ.get("TODAY_DISH")
-        or "bread omlete"
-    )
+    """Dish to announce: ?dish=... (manual override) > today's poster in the rotation."""
+    return (query.get("dish") or [""])[0] or rotation_dish()
 
 
 class handler(BaseHTTPRequestHandler):
