@@ -111,7 +111,7 @@ def send_daily_poster(dish_name: str, recipient_numbers) -> dict:
     poster_path = find_poster_image(dish_name)
     media_id = upload_media(poster_path)
 
-    dish_label = dish_name.strip().title()
+    dish_label = display_name(dish_name)
     caption = f"Good Evening! 🤗 Tomorrow's Healthy Breakfast: {dish_label}. Have a great evening!"
     template_name = os.environ.get("WHATSAPP_TEMPLATE_NAME", "").strip()
     template_lang = os.environ.get("WHATSAPP_TEMPLATE_LANG", "en").strip()
@@ -120,7 +120,8 @@ def send_daily_poster(dish_name: str, recipient_numbers) -> dict:
     for number in recipient_numbers:
         try:
             if template_name:
-                resp = send_template_image_message(number, media_id, template_name, template_lang)
+                resp = send_template_image_message(number, media_id, template_name, template_lang,
+                                                   body_values=[dish_label])
             else:
                 resp = send_image_message(number, media_id, caption)
             results.append({"to": number, "response": resp})
@@ -155,6 +156,30 @@ ROTATION = [
     "soups + veggies",
     "Salad",
 ]
+# How each dish is written in the message text (file names keep their original spelling).
+DISPLAY_NAMES = {
+    "bread omlete": "Bread Omelette",
+    "ragi dosa": "Ragi Dosa",
+    "ragi upma": "Ragi Upma",
+    "idiyapam": "Idiyappam",
+    "poha +nuts": "Poha with Nuts",
+    "paneer bhurji": "Paneer Bhurji",
+    "moong dal chilla": "Moong Dal Chilla",
+    "wheat dosa + coconut chutney": "Wheat Dosa with Coconut Chutney",
+    "milet porridge + pickles": "Millet Porridge with Pickles",
+    "drumstick stew": "Drumstick Stew",
+    "fermented rice (ice biriyani)": "Fermented Rice (Ice Biriyani)",
+    "steamed sprouts": "Steamed Sprouts",
+    "soups + veggies": "Soups with Veggies",
+    "salad": "Salad",
+}
+
+
+def display_name(dish_name: str) -> str:
+    key = dish_name.strip().lower()
+    return DISPLAY_NAMES.get(ALIASES.get(key, key), dish_name.strip().title())
+
+
 ROTATION_START = date(2026, 12, 1)  # the 6 am send on this IST date posts ROTATION[0]
 IST = timezone(timedelta(hours=5, minutes=30))
 

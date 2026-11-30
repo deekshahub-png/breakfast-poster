@@ -131,11 +131,20 @@ def send_image_message(to_number: str, media_id: str, caption: str = "") -> dict
 
 
 def send_template_image_message(to_number: str, media_id: str, template_name: str,
-                                language: str = "en") -> dict:
+                                language: str = "en", body_values=()) -> dict:
     """
     Sends an approved message template whose header is an IMAGE, using the poster as the header.
+    body_values fill the body's {{1}}, {{2}}, ... in order (e.g. the dish name).
     Templates can be delivered at any time (no 24-hour window restriction).
     """
+    components = [
+        {"type": "header", "parameters": [{"type": "image", "image": {"id": media_id}}]}
+    ]
+    if body_values:
+        components.append({
+            "type": "body",
+            "parameters": [{"type": "text", "text": str(v)} for v in body_values],
+        })
     return _send({
         "messaging_product": "whatsapp",
         "to": to_number,
@@ -143,8 +152,6 @@ def send_template_image_message(to_number: str, media_id: str, template_name: st
         "template": {
             "name": template_name,
             "language": {"code": language},
-            "components": [
-                {"type": "header", "parameters": [{"type": "image", "image": {"id": media_id}}]}
-            ],
+            "components": components,
         },
     })
