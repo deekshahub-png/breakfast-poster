@@ -13,10 +13,11 @@ Output:
 Usage:  python make_qr.py      (needs: pip install "qrcode[pil]")
 """
 import base64
+import io
 import pathlib
 
 import qrcode
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 LINK = "https://breakfastposter.wwistrichy.com"
 BASE = pathlib.Path(__file__).resolve().parent
@@ -92,10 +93,22 @@ def data_uri(path: pathlib.Path) -> str:
     return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode()
 
 
+def trimmed_logo_uri() -> str:
+    """logo.png has big white margins (logo fills only the middle third); crop them for the poster."""
+    logo = Image.open(LOGO).convert("RGB")
+    mask = ImageChops.difference(logo, Image.new("RGB", logo.size, WHITE)).convert("L").point(lambda v: 255 if v > 25 else 0)
+    l, t, r, b = mask.getbbox()
+    pad = 6
+    logo = logo.crop((max(l - pad, 0), max(t - pad, 0), min(r + pad, logo.width), min(b + pad, logo.height)))
+    buf = io.BytesIO()
+    logo.save(buf, "PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
 def make_ai_mela_poster(qr_png: pathlib.Path) -> pathlib.Path:
     """Fill ai_mela_poster_template.html with the QR and logo, so the page is one self-contained file."""
     html = (BASE / "ai_mela_poster_template.html").read_text(encoding="utf-8")
-    html = html.replace("__QR__", data_uri(qr_png)).replace("__LOGO__", data_uri(LOGO))
+    html = html.replace("__QR__", data_uri(qr_png)).replace("__LOGO__", trimmed_logo_uri())
     out = OUT / "AI Mela poster.html"
     out.write_text(html, encoding="utf-8")
     return out
