@@ -15,3 +15,7 @@ Screenshot*.png
 
 .vercel
 .env*
+
+# Students' photos stay on this computer only (the GitHub repo is public)
+QR-breakfast poster/photos/
+QR-breakfast poster/AI Mela poster.html

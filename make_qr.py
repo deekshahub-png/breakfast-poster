@@ -105,10 +105,23 @@ def trimmed_logo_uri() -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
+def photo_uri(name: str) -> str:
+    """Presenter photo from OUT/photos/<name>.jpg (already cropped to face and shoulders), or "" if missing.
+
+    The photos folder and the finished poster are in .gitignore: the GitHub repo is public
+    and these are photos of students, so they stay on this computer only.
+    """
+    path = OUT / "photos" / f"{name}.jpg"
+    if not path.exists():
+        return ""
+    return "data:image/jpeg;base64," + base64.b64encode(path.read_bytes()).decode()
+
+
 def make_ai_mela_poster(qr_png: pathlib.Path) -> pathlib.Path:
-    """Fill ai_mela_poster_template.html with the QR and logo, so the page is one self-contained file."""
+    """Fill ai_mela_poster_template.html with the QR, logo and photos, so the page is one self-contained file."""
     html = (BASE / "ai_mela_poster_template.html").read_text(encoding="utf-8")
     html = html.replace("__QR__", data_uri(qr_png)).replace("__LOGO__", trimmed_logo_uri())
+    html = html.replace("__PHOTO1__", photo_uri("R_Deeksha")).replace("__PHOTO2__", photo_uri("V_Deeksha"))
     out = OUT / "AI Mela poster.html"
     out.write_text(html, encoding="utf-8")
     return out

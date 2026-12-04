@@ -111,7 +111,7 @@
   .footer {
     position: absolute;
     left: 0; right: 0; bottom: 0;
-    height: 150px;
+    height: 162px;
     background: var(--navy);
     border-top: 7px solid var(--orange);
     display: flex;
@@ -121,14 +121,15 @@
     color: #fff;
   }
   .presenters .label { font: 600 10px 'Poppins', sans-serif; letter-spacing: 3.5px; color: var(--orange); margin-bottom: 10px; }
-  .people { display: flex; gap: 22px; }
+  .people { display: flex; gap: 18px; }
   .person { display: flex; align-items: center; gap: 12px; }
   .photo {
     position: relative;
-    width: 66px; height: 80px;
+    width: 84px; height: 102px;
     border: 3px solid var(--orange);
-    border-radius: 9px;
-    background: #2a4a7d center / cover no-repeat;
+    border-radius: 10px;
+    /* center 25%: keeps faces in view when a full uncropped photo is added */
+    background: #2a4a7d center 25% / cover no-repeat;
     cursor: pointer;
     flex: none;
     display: grid;
@@ -143,7 +144,7 @@
   .name { font: 500 18px/1.2 'Poppins', sans-serif; white-space: nowrap; }
   .grade { font: 400 12.5px/1.4 'Poppins', sans-serif; color: #b8c3d8; }
   [contenteditable]:hover, [contenteditable]:focus { outline: 1px dashed rgb(255 255 255 / .6); outline-offset: 2px; }
-  .school { text-align: center; font: 700 12.5px/1.75 'Poppins', sans-serif; letter-spacing: 3px; }
+  .school { text-align: center; font: 700 12px/1.75 'Poppins', sans-serif; letter-spacing: 2.6px; }
 
   /* while exporting: hide editing hints and empty-photo text */
   .exporting [contenteditable] { outline: none !important; }
@@ -217,14 +218,14 @@
             <div class="label">PRESENTED BY</div>
             <div class="people">
               <div class="person">
-                <div class="photo" data-slot="1" title="Add photo"><span class="ph"><b>+</b>Add<br>photo</span></div>
+                <div class="photo" data-slot="1" data-src="__PHOTO1__" title="Change photo"><span class="ph"><b>+</b>Add<br>photo</span></div>
                 <div>
                   <div class="name" contenteditable="true" spellcheck="false">R. Deeksha</div>
                   <div class="grade" contenteditable="true" spellcheck="false">Grade 7</div>
                 </div>
               </div>
               <div class="person">
-                <div class="photo" data-slot="2" title="Add photo"><span class="ph"><b>+</b>Add<br>photo</span></div>
+                <div class="photo" data-slot="2" data-src="__PHOTO2__" title="Change photo"><span class="ph"><b>+</b>Add<br>photo</span></div>
                 <div>
                   <div class="name" contenteditable="true" spellcheck="false">V. Deeksha</div>
                   <div class="grade" contenteditable="true" spellcheck="false">Grade 8</div>
@@ -257,6 +258,15 @@
     fit();
     addEventListener('resize', fit);
 
+    // Photos built into the file by make_qr.py (from QR-breakfast poster/photos/)
+    function setPhoto(box, src) {
+      box.style.backgroundImage = `url("${src}")`;
+      box.classList.add('has-img');
+    }
+    document.querySelectorAll('.photo').forEach(box => {
+      if (box.dataset.src && box.dataset.src.startsWith('data:')) setPhoto(box, box.dataset.src);
+    });
+
     // Photo boxes open the gallery / file chooser
     document.querySelectorAll('.photo').forEach(box => {
       box.addEventListener('click', () => { target = box; picker.value = ''; picker.click(); });
@@ -265,10 +275,7 @@
       const file = picker.files && picker.files[0];
       if (!file || !target) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        target.style.backgroundImage = `url("${reader.result}")`;
-        target.classList.add('has-img');
-      };
+      reader.onload = () => setPhoto(target, reader.result);
       reader.readAsDataURL(file);
     });
 
@@ -292,7 +299,7 @@
         stage.style.transform = '';
         document.body.classList.add('exporting');
         if (document.activeElement) document.activeElement.blur();
-        const canvas = await html2canvas(poster, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+        const canvas = await html2canvas(poster, { scale: 3, backgroundColor: '#ffffff', useCORS: true });  // 2121 x 3000 px: sharp when zoomed or printed A4
         const a = document.createElement('a');
         a.download = 'AI-Mela-Breakfast-Poster.png';
         a.href = canvas.toDataURL('image/png');
