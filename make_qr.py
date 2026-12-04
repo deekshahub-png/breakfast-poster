@@ -1,13 +1,13 @@
 """
 Makes the WhatsApp QR code for the breakfast poster number.
 
-The QR points at https://breakfast-poster.vercel.app/whatsapp (not straight at
+The QR points at https://breakfastposter.wwistrichy.com (not straight at
 wa.me), so if the WhatsApp number ever changes, only vercel.json needs editing
 and printed QR codes keep working.
 
 Output:
-  qr/breakfast_whatsapp_qr.png   plain QR with the school logo in the middle
-  qr/breakfast_whatsapp_card.png printable card with heading and instructions
+  QR-breakfast poster/breakfast_whatsapp_qr.png   plain QR with the school logo in the middle
+  QR-breakfast poster/breakfast_whatsapp_card.png printable card with heading and instructions
 
 Usage:  python make_qr.py      (needs: pip install "qrcode[pil]")
 """
@@ -16,9 +16,9 @@ import pathlib
 import qrcode
 from PIL import Image, ImageDraw, ImageFont
 
-LINK = "https://breakfast-poster.vercel.app/whatsapp"
+LINK = "https://breakfastposter.wwistrichy.com"
 BASE = pathlib.Path(__file__).resolve().parent
-OUT = BASE / "qr"
+OUT = BASE / "QR-breakfast poster"
 LOGO = BASE / "logo.png"
 
 INK = (42, 29, 20)
@@ -93,7 +93,7 @@ def make_card(qr_img: Image.Image) -> Image.Image:
 
     centered(d, y, "Scan with your phone camera", font(SEMI, 46), INK, W); y += 66
     centered(d, y, "to open our breakfast chat", font(REG, 42), MUTED, W); y += 80
-    centered(d, y, "breakfast-poster.vercel.app/whatsapp", font(SEMI, 36), ACCENT, W)
+    centered(d, y, "breakfastposter.wwistrichy.com", font(SEMI, 40), ACCENT, W)
     return card
 
 
