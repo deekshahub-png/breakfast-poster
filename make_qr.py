@@ -6,11 +6,13 @@ wa.me), so if the WhatsApp number ever changes, only vercel.json needs editing
 and printed QR codes keep working.
 
 Output:
-  QR-breakfast poster/breakfast_whatsapp_qr.png   plain QR with the school logo in the middle
+  QR-breakfast poster/breakfast_whatsapp_qr.png   plain QR (no logo, for easy scanning)
   QR-breakfast poster/breakfast_whatsapp_card.png printable card with heading and instructions
+  QR-breakfast poster/AI Mela poster.html     AI Mela poster (add photos, then download)
 
 Usage:  python make_qr.py      (needs: pip install "qrcode[pil]")
 """
+import base64
 import pathlib
 
 import qrcode
@@ -43,22 +45,11 @@ REG = ["segoeui.ttf", "arial.ttf", "DejaVuSans.ttf"]
 
 
 def make_qr() -> Image.Image:
-    # H = 30% error correction, so the logo in the middle doesn't break scanning
-    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_H, box_size=24, border=2)
+    # Plain QR, no logo: fewer, bigger squares scan faster on older phones.
+    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=24, border=2)
     qr.add_data(LINK)
     qr.make(fit=True)
-    img = qr.make_image(fill_color=INK, back_color=WHITE).convert("RGB")
-
-    if LOGO.exists():
-        side = img.size[0] // 5
-        logo = Image.open(LOGO).convert("RGBA")
-        logo.thumbnail((side, side), Image.LANCZOS)
-        pad = side // 7
-        box = Image.new("RGB", (logo.width + 2 * pad, logo.height + 2 * pad), WHITE)
-        box.paste(logo, (pad, pad), logo)
-        pos = ((img.width - box.width) // 2, (img.height - box.height) // 2)
-        img.paste(box, pos)
-    return img
+    return qr.make_image(fill_color=(0, 0, 0), back_color=WHITE).convert("RGB")
 
 
 def centered(draw, y, text, f, fill, width):
@@ -97,12 +88,27 @@ def make_card(qr_img: Image.Image) -> Image.Image:
     return card
 
 
+def data_uri(path: pathlib.Path) -> str:
+    return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode()
+
+
+def make_ai_mela_poster(qr_png: pathlib.Path) -> pathlib.Path:
+    """Fill ai_mela_poster_template.html with the QR and logo, so the page is one self-contained file."""
+    html = (BASE / "ai_mela_poster_template.html").read_text(encoding="utf-8")
+    html = html.replace("__QR__", data_uri(qr_png)).replace("__LOGO__", data_uri(LOGO))
+    out = OUT / "AI Mela poster.html"
+    out.write_text(html, encoding="utf-8")
+    return out
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     qr_img = make_qr()
-    qr_img.save(OUT / "breakfast_whatsapp_qr.png")
+    qr_png = OUT / "breakfast_whatsapp_qr.png"
+    qr_img.save(qr_png)
     make_card(qr_img).save(OUT / "breakfast_whatsapp_card.png", dpi=(300, 300))
-    print("Saved:", *(p.relative_to(BASE) for p in sorted(OUT.glob("*.png"))))
+    make_ai_mela_poster(qr_png)
+    print("Saved:", *(p.relative_to(BASE) for p in sorted(OUT.iterdir())))
 
 
 if __name__ == "__main__":

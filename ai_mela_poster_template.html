@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Mela Poster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Built by make_qr.py from ai_mela_poster_template.html. Edit the template, then run: python make_qr.py -->
+<style>
+  :root {
+    --navy: #13315f;
+    --magenta: #b0164e;
+    --orange: #f39200;
+    --ink: #1f2430;
+    --line: #dfe3ec;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #e9ecf2;
+    font-family: 'Poppins', system-ui, sans-serif;
+    color: var(--ink);
+  }
+  .toolbar {
+    max-width: 707px;
+    margin: 0 auto;
+    padding: 16px 16px 12px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .toolbar p { margin: 0; flex: 1 1 100%; font-size: 14px; color: #4a5263; }
+  .btn {
+    font: 600 15px 'Poppins', sans-serif;
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 20px;
+    cursor: pointer;
+    background: var(--navy);
+    color: #fff;
+  }
+  .btn.alt { background: #fff; color: var(--navy); border: 2px solid var(--navy); }
+  .btn:disabled { opacity: .6; cursor: wait; }
+
+  .stage-wrap { padding: 0 0 32px; overflow: hidden; }
+  .stage { width: 707px; margin: 0 auto; transform-origin: top left; }
+
+  /* ---------- the poster (707 x 1000, exported at 2x) ---------- */
+  .poster {
+    position: relative;
+    width: 707px;
+    height: 1000px;
+    background: #fff;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgb(19 49 95 / .18);
+  }
+  .topbar { position: absolute; top: 0; left: 0; right: 0; height: 9px; display: flex; }
+  .topbar span:nth-child(1) { flex: 44; background: var(--navy); }
+  .topbar span:nth-child(2) { flex: 41; background: var(--magenta); }
+  .topbar span:nth-child(3) { flex: 15; background: var(--orange); }
+  .net { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .content { position: relative; text-align: center; padding-top: 30px; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 22px 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+  }
+  .badge .ai { font: 800 44px/1 'Poppins', sans-serif; color: var(--magenta); letter-spacing: -1px; }
+  .badge .bar { width: 3px; height: 40px; background: var(--magenta); }
+  .badge .mela { text-align: center; }
+  .badge .mela b { display: block; font: 800 40px/0.95 'Poppins', sans-serif; color: var(--navy); letter-spacing: -1px; }
+  .badge .mela small { display: block; font: 700 14px/1 'Poppins', sans-serif; color: var(--navy); letter-spacing: 5px; margin-top: 2px; }
+
+  .logo { display: block; width: 185px; margin: 14px auto 0; }
+
+  h1 { margin: 16px 0 0; font: 700 37px/1.15 'Libre Baskerville', Georgia, serif; color: var(--navy); }
+  h1 span { display: block; color: var(--magenta); }
+
+  .qr-frame { position: relative; width: 300px; height: 300px; margin: 20px auto 0; }
+  .qr-frame img { position: absolute; inset: 32px; width: 236px; height: 236px; image-rendering: pixelated; }
+  .corner { position: absolute; width: 60px; height: 60px; border: 7px solid var(--orange); }
+  .corner.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 12px; }
+  .corner.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 12px; }
+  .corner.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 12px; }
+  .corner.br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 12px; }
+
+  .tagline { margin: 18px 0 0; font-size: 15px; color: var(--ink); }
+  .tagline b { color: var(--navy); font-weight: 700; }
+  .pill {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 30px 11px;
+    border-radius: 999px;
+    background: var(--navy);
+    color: #fff;
+    font: 700 18px 'Poppins', sans-serif;
+  }
+
+  .footer {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 150px;
+    background: var(--navy);
+    border-top: 7px solid var(--orange);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px 0 36px;
+    color: #fff;
+  }
+  .presenters .label { font: 600 10px 'Poppins', sans-serif; letter-spacing: 3.5px; color: var(--orange); margin-bottom: 10px; }
+  .people { display: flex; gap: 22px; }
+  .person { display: flex; align-items: center; gap: 12px; }
+  .photo {
+    position: relative;
+    width: 66px; height: 80px;
+    border: 3px solid var(--orange);
+    border-radius: 9px;
+    background: #2a4a7d center / cover no-repeat;
+    cursor: pointer;
+    flex: none;
+    display: grid;
+    place-items: center;
+    color: #cdd7e8;
+    font: 500 10px/1.25 'Poppins', sans-serif;
+    text-align: center;
+  }
+  .photo:hover { outline: 2px dashed #fff; outline-offset: 2px; }
+  .photo.has-img .ph { display: none; }
+  .ph b { display: block; font-size: 22px; line-height: 1; font-weight: 400; }
+  .name { font: 500 18px/1.2 'Poppins', sans-serif; white-space: nowrap; }
+  .grade { font: 400 12.5px/1.4 'Poppins', sans-serif; color: #b8c3d8; }
+  [contenteditable]:hover, [contenteditable]:focus { outline: 1px dashed rgb(255 255 255 / .6); outline-offset: 2px; }
+  .school { text-align: center; font: 700 12.5px/1.75 'Poppins', sans-serif; letter-spacing: 3px; }
+
+  /* while exporting: hide editing hints and empty-photo text */
+  .exporting [contenteditable] { outline: none !important; }
+  .exporting .photo { outline: none !important; }
+  .exporting .photo:not(.has-img) .ph { visibility: hidden; }
+
+  @media print {
+    @page { size: A4; margin: 0; }
+    body { background: #fff; }
+    .toolbar { display: none; }
+    .stage { transform: none !important; }
+    .poster { box-shadow: none; width: 210mm; height: 297mm; zoom: 1.12; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <p>Tap a photo box to add a photo from your gallery or folders. Tap a name or grade to edit it.</p>
+    <button class="btn" id="download" type="button">Download poster (PNG)</button>
+    <button class="btn alt" id="print" type="button">Print / Save PDF</button>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage">
+      <div class="poster" id="poster">
+        <div class="topbar"><span></span><span></span><span></span></div>
+
+        <svg class="net" viewBox="0 0 707 1000" aria-hidden="true">
+          <g stroke="#e3e6ee" stroke-width="1" fill="none">
+            <polyline points="18,140 124,52 96,200 186,210 82,215 18,140"/>
+            <polyline points="186,210 240,330 150,343 86,385 34,358"/>
+            <polyline points="465,30 490,40 525,120 474,140 674,170"/>
+            <polyline points="674,170 633,233 674,285 674,170"/>
+            <polyline points="470,85 520,150"/>
+            <polyline points="5,313 33,358 86,385 150,343 230,310"/>
+            <polyline points="108,664 88,680 56,752 63,848 120,825 188,818"/>
+            <polyline points="63,848 56,752"/>
+            <polyline points="168,650 288,708 310,754"/>
+            <polyline points="465,742 655,738 606,830 664,830"/>
+            <polyline points="465,742 606,830"/>
+          </g>
+          <g fill="#d6dbe6">
+            <circle cx="124" cy="52" r="3"/><circle cx="18" cy="140" r="3"/><circle cx="96" cy="200" r="3"/>
+            <circle cx="186" cy="210" r="3"/><circle cx="240" cy="330" r="3"/><circle cx="150" cy="343" r="3"/>
+            <circle cx="86" cy="385" r="3"/><circle cx="525" cy="120" r="3"/><circle cx="474" cy="140" r="3"/>
+            <circle cx="674" cy="170" r="3"/><circle cx="633" cy="233" r="3"/><circle cx="674" cy="285" r="3"/>
+            <circle cx="88" cy="680" r="3"/><circle cx="56" cy="752" r="3"/><circle cx="63" cy="848" r="3"/>
+            <circle cx="188" cy="818" r="3"/><circle cx="655" cy="738" r="3"/><circle cx="606" cy="830" r="3"/>
+            <circle cx="664" cy="830" r="3"/><circle cx="5" cy="313" r="3"/>
+          </g>
+        </svg>
+
+        <div class="content">
+          <div class="badge">
+            <span class="ai">Ai</span><span class="bar"></span>
+            <span class="mela"><b>mela</b><small>2026</small></span>
+          </div>
+          <img class="logo" src="__LOGO__" alt="Wisdom Wealth International School">
+          <h1>SCAN TO EXPLORE<span>BREAKFAST POSTER</span></h1>
+          <div class="qr-frame">
+            <span class="corner tl"></span><span class="corner tr"></span>
+            <span class="corner bl"></span><span class="corner br"></span>
+            <img src="__QR__" alt="QR code for breakfastposter.wwistrichy.com">
+          </div>
+          <p class="tagline">Tomorrow's healthy breakfast, every day on WhatsApp from <b>WWIS</b></p>
+          <div class="pill">breakfastposter.wwistrichy.com</div>
+        </div>
+
+        <div class="footer">
+          <div class="presenters">
+            <div class="label">PRESENTED BY</div>
+            <div class="people">
+              <div class="person">
+                <div class="photo" data-slot="1" title="Add photo"><span class="ph"><b>+</b>Add<br>photo</span></div>
+                <div>
+                  <div class="name" contenteditable="true" spellcheck="false">R. Deeksha</div>
+                  <div class="grade" contenteditable="true" spellcheck="false">Grade 7</div>
+                </div>
+              </div>
+              <div class="person">
+                <div class="photo" data-slot="2" title="Add photo"><span class="ph"><b>+</b>Add<br>photo</span></div>
+                <div>
+                  <div class="name" contenteditable="true" spellcheck="false">V. Deeksha</div>
+                  <div class="grade" contenteditable="true" spellcheck="false">Grade 8</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="school">WISDOM WEALTH<br>INTERNATIONAL<br>SCHOOL</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="picker" accept="image/*" hidden>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script>
+    const stage = document.getElementById('stage');
+    const poster = document.getElementById('poster');
+    const picker = document.getElementById('picker');
+    let target = null;
+
+    // Fit the 707px poster on narrow screens (phones)
+    function fit() {
+      const s = Math.min(1, (window.innerWidth - 16) / 707);
+      stage.style.transform = s < 1 ? `scale(${s})` : '';
+      stage.style.marginLeft = s < 1 ? '8px' : 'auto';
+      stage.parentElement.style.height = s < 1 ? (1000 * s + 32) + 'px' : '';
+    }
+    fit();
+    addEventListener('resize', fit);
+
+    // Photo boxes open the gallery / file chooser
+    document.querySelectorAll('.photo').forEach(box => {
+      box.addEventListener('click', () => { target = box; picker.value = ''; picker.click(); });
+    });
+    picker.addEventListener('change', () => {
+      const file = picker.files && picker.files[0];
+      if (!file || !target) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        target.style.backgroundImage = `url("${reader.result}")`;
+        target.classList.add('has-img');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Keep names on one line (Enter finishes editing)
+    document.querySelectorAll('[contenteditable]').forEach(el => {
+      el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+    });
+
+    document.getElementById('print').addEventListener('click', () => window.print());
+
+    document.getElementById('download').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      if (typeof html2canvas === 'undefined') {
+        alert('Download needs internet. You can use "Print / Save PDF" instead.');
+        return;
+      }
+      btn.disabled = true; btn.textContent = 'Preparing…';
+      const prev = stage.style.transform;
+      try {
+        await document.fonts.ready;
+        stage.style.transform = '';
+        document.body.classList.add('exporting');
+        if (document.activeElement) document.activeElement.blur();
+        const canvas = await html2canvas(poster, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+        const a = document.createElement('a');
+        a.download = 'AI-Mela-Breakfast-Poster.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      } catch (err) {
+        alert('Could not make the image: ' + err.message + '\nTry "Print / Save PDF" instead.');
+      } finally {
+        document.body.classList.remove('exporting');
+        stage.style.transform = prev;
+        btn.disabled = false; btn.textContent = 'Download poster (PNG)';
+      }
+    });
+  </script>
+</body>
+</html>
