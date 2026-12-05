@@ -8,12 +8,12 @@
     {
       "source": "/",
       "has": [{ "type": "host", "value": "breakfastposter.wwistrichy.com" }],
-      "destination": "https://wa.me/918110064000",
+      "destination": "https://wa.me/15551852482",
       "permanent": false
     },
     {
       "source": "/whatsapp",
-      "destination": "https://wa.me/918110064000",
+      "destination": "https://wa.me/15551852482",
       "permanent": false
     }
   ],
